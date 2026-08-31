@@ -7,7 +7,7 @@ const { ValidationSchema } = require("../middlewares/validationSchema")
 
 router.route('/')
     .get(coursesController.getAllCourses)
-    .post(ValidationSchema() , coursesController.createCourse)
+    .post(...ValidationSchema(), coursesController.createCourse)
 
 router.route('/:courseId')
     .get(coursesController.getCourse)

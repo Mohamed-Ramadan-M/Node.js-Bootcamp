@@ -2,7 +2,7 @@ const { body } = require("express-validator")
 
 
 const ValidationSchema = () => {
-    [
+    return [
         body("courseName")
             .notEmpty()
             .withMessage("course title is not valid ")
