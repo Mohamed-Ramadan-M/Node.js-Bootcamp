@@ -1,51 +1,35 @@
-
+require('dotenv').config()
 const express = require('express');
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
+const httpStatusText = require("./utils/httpStatusText")
 app.use(express.json())
 
 const mongoose = require("mongoose")
 
-// const {MongoClient} = require("mongodb")
-
-// const url = "mongodb+srv://mohamedramadansaif1122:nodejs_123@nodejs-bootcamp.gkd0p3h.mongodb.net/?appName=Nodejs-bootcamp"
-const url = "mongodb+srv://mohamedramadansaif1122:nodejs_123@nodejs-bootcamp.gkd0p3h.mongodb.net/codezone?appName=Nodejs-bootcamp"
+const url = process.env.DB_URL
 
 mongoose.connect(url).then(() => {
-    console.log("DB connected successfully")
+    console.log("Connected to MongoDB")
 })
 
-// const client = new MongoClient(url)
-
-// const dbname = "codezone"
-// const main = async () =>{
-//     //connect to DB
-//     await client.connect
-//     console.log('Connected successfully to server');
-//     //choose DB to interact with
-//     const db = client.db(dbname)
-
-//     //choose collection to interact with
-//     const collection = db.collection("courses")
-
-//     //inset one value into a collection
-//     await collection.insertOne({
-//         courseName:"Data structure",
-//         price : 3648
-//     })
-
-//     //retrieve all data in a collection 
-//     const data = await collection.find().toArray()
-
-//     console.log("Data", data)
-// }
-
-// main();
 const coursesRouter = require("./routes/courses.route")
 
 app.use("/api/courses", coursesRouter)
 
-app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+
+//global middelware for handling all routes that are not found and return 404 error
+app.all("*", (req, res) => {
+    return res.status(404).json({status: httpStatusText.FAIL, data: "this resource not found"})
+})
+
+
+//global middleware for handling all errors and return 500 error
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).json({status: httpStatusText.ERROR, data: "internal server error"});
 });
 
+app.listen(port, () => {
+    console.log(`Example app listening on port ${port}`);
+})
