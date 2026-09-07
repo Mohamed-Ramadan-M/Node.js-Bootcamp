@@ -1,21 +1,24 @@
 require('dotenv').config()
+
 const express = require('express');
 const app = express();
-const port = process.env.PORT || 3000;
-const httpStatusText = require("./utils/httpStatusText")
 app.use(express.json())
 
-const mongoose = require("mongoose")
-
+const port = process.env.PORT || 3000;
 const url = process.env.DB_URL
 
+const httpStatusText = require("./utils/httpStatusText")
+
+const mongoose = require("mongoose")
 mongoose.connect(url).then(() => {
     console.log("Connected to MongoDB")
 })
 
 const coursesRouter = require("./routes/courses.route")
+const usersRouter = require("./routes/user.route")
 
 app.use("/api/courses", coursesRouter)
+app.use("/api/users", usersRouter)
 
 
 //global middelware for handling all routes that are not found and return 404 error
