@@ -1,8 +1,10 @@
 require('dotenv').config()
-
+const path = require("path")
 const express = require('express');
 const app = express();
 app.use(express.json())
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 const port = process.env.PORT || 3000;
 const url = process.env.DB_URL

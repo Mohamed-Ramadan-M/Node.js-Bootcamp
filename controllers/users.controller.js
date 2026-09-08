@@ -18,7 +18,10 @@ const getAllUsers= asyncHandlerMiddleware(async (req, res) => {
 
 const register = asyncHandlerMiddleware( async (req , res) => {
 
-    const {firstName, lastName, email, password } = req.body
+    const {firstName, lastName, email, password , role } = req.body
+
+    console.log(req.file);
+    
 
     const oldUsers = await User.findOne({email : email})
     if(oldUsers){
@@ -32,11 +35,13 @@ const register = asyncHandlerMiddleware( async (req , res) => {
         firstName,
         lastName,
         email,
-        password : hashedPassword
+        password : hashedPassword,
+        role,
+        avatar : req.file.filename
     })
     
     //create JWT token
-    const token = await generateJWT({email :newUser.email , id:newUser._id } )
+    const token = await generateJWT({email :newUser.email , id:newUser._id , role : newUser.role } )
     newUser.token = token
 
 
@@ -56,7 +61,7 @@ const login = asyncHandlerMiddleware(async (req ,res) => {
 
     if(user && compare ){
 
-        const token = await generateJWT({email: user.email , id : user._id})
+        const token = await generateJWT({email: user.email , id : user._id , role : user.role })
         res.status(200).json({status: httpStatusText.SUCCESS, data: {token}})
     }else{
         return res.status(500).json({status: httpStatusText.ERROR, data: "something wrong "})
